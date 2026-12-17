@@ -1,0 +1,41 @@
+# Python & virtualenv
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+dist/
+build/
+
+# Node / UI build dependencies (keep bundled ui/dashboard.html tracked)
+ui/node_modules/
+node_modules/
+npm-debug.log*
+
+# Secrets, local state & ledgers (NEVER commit)
+*.env
+api_keys.env
+gateway.env
+*.db
+*.db-wal
+*.db-shm
+*.sqlite*
+*.pem
+*.key
+*.p12
+*.bak
+
+# Runtime handoff packs & logs
+_handoff_packs/
+logs/
+*.log
+
+# OS / IDE artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

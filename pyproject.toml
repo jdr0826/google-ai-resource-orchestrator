@@ -1,0 +1,32 @@
+[project]
+name = "google-ai-router"
+version = "1.0.0"
+description = "Unified local Tree-Router MCP Server, 3-layer budget guardian, File Search RAG legal/paper auditor, and Antigravity Sidebar MCP App backend for Google AI resources."
+requires-python = ">=3.11"
+dependencies = [
+    "google-genai>=3.8.0",
+    "mcp>=1.9.0",
+    "starlette>=0.46.0",
+    "uvicorn>=0.34.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+    "httpx>=0.28.0",
+]
+
+[project.scripts]
+google-ai-router = "router_mcp.server:main"
+google-ai-dashboard = "router_mcp.dashboard_app:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["router_mcp"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

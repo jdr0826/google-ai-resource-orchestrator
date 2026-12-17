@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "google-ai-router": {
+      "command": "uv",
+      "args": [
+        "--directory",
+        "<path-to-google-ai-resource-orchestrator>",
+        "run",
+        "python",
+        "-m",
+        "router_mcp.server"
+      ],
+      "env": {
+        "GOOGLE_AI_ROUTER_DEFAULT_CLIENT": "claude-code",
+        "GOOGLE_AI_ROUTER_WORKSPACE_ROOT": "<path-to-your-workspace>"
+      }
+    }
+  }
+}

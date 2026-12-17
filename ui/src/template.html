@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Google AI 資源中心｜統一樹狀路由與控費儀表板</title>
+  <style>
+/*__INLINE_CSS__*/
+  </style>
+</head>
+<body>
+  <div id="app" class="shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 128 128" width="30" height="30" fill="none">
+            <defs>
+              <linearGradient id="gBg" x1="16" y1="14" x2="112" y2="114" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#0F4C81"/>
+                <stop offset="55%" stop-color="#1A73E8"/>
+                <stop offset="100%" stop-color="#0D9488"/>
+              </linearGradient>
+            </defs>
+            <rect x="8" y="8" width="112" height="112" rx="28" fill="url(#gBg)"/>
+            <path d="M64 56V76M64 70C64 78 39 76 39 87M64 70C64 78 89 76 89 87" stroke="#E0F2FE" stroke-width="6" stroke-linecap="round"/>
+            <path d="M64 24L70 39L85 45L70 51L64 66L58 51L43 45L58 39L64 24Z" fill="#FFFFFF"/>
+            <circle cx="39" cy="92" r="9" fill="#FBBF24" stroke="#FFFFFF" stroke-width="2.5"/>
+            <circle cx="64" cy="92" r="9" fill="#34D399" stroke="#FFFFFF" stroke-width="2.5"/>
+            <circle cx="89" cy="92" r="9" fill="#60A5FA" stroke="#FFFFFF" stroke-width="2.5"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Google AI 資源中心</h1>
+          <div class="brand-meta">
+            <span id="mode-badge" class="pill pill-neutral">連線初始化中…</span>
+            <span id="key-badge" class="pill pill-neutral">Paid Key 檢查中</span>
+            <span id="cli-gemini-badge" class="pill pill-neutral">gemini CLI</span>
+            <span id="cli-colab-badge" class="pill pill-neutral">Colab CLI</span>
+            <span id="updated-at" class="meta-time">—</span>
+          </div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="btn-theme" type="button" class="btn btn-ghost hidden" title="切換淺色／深色主題">深／淺色</button>
+        <button id="btn-refresh" type="button" class="btn btn-primary">重新整理</button>
+      </div>
+    </header>
+
+    <!-- Live Status Toast -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- Top Alert Banner -->
+    <section id="alert-banner" class="alert-banner alert-ok" role="alert">
+      <div class="alert-dot" aria-hidden="true"></div>
+      <div class="alert-body">
+        <div id="alert-title" class="alert-title">正在讀取本機統一帳本狀態…</div>
+        <div id="alert-desc" class="alert-desc">連線至 google-ai-router 取得兩階段預算水位、14 項資源狀態與本機盤點清單。</div>
+      </div>
+      <div id="alert-pct" class="alert-pct">--%</div>
+    </section>
+
+    <!-- HTTP 402/429 Safety Halt Banner (shown only when triggered) -->
+    <section id="rate-alert-banner" class="alert-banner alert-crimson hidden" role="alert">
+      <div class="alert-dot" aria-hidden="true"></div>
+      <div class="alert-body">
+        <div id="rate-alert-title" class="alert-title">偵測到 402 / 429 配額或帳單煞停事件</div>
+        <div id="rate-alert-desc" class="alert-desc">系統嚴格遵守官方合規紅線，絕不自動重試或輪換金鑰繞過上限。</div>
+      </div>
+    </section>
+
+    <!-- Two-Stage Budget & Calibration Hero -->
+    <section class="card budget-card">
+      <div class="card-header">
+        <div>
+          <h2>兩階段預算控費引擎</h2>
+          <p id="stage-subtitle" class="card-sub">Stage 1：NT$2,400 安全消耗 NT$2.7K 抵免額（保留 NT$150 Prepay 押金）</p>
+        </div>
+        <div class="stage-switcher" role="group" aria-label="預算階段切換">
+          <button id="btn-stage-1" type="button" class="btn btn-stage" data-stage="stage1_credits_burn_down">
+            Stage 1 · NT$2,400
+          </button>
+          <button id="btn-stage-2" type="button" class="btn btn-stage" data-stage="stage2_monthly_free_grant">
+            Stage 2 · NT$300/月
+          </button>
+        </div>
+      </div>
+
+      <!-- Three-Stage Smart Routing Mode -->
+      <div class="card-header" style="margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--border-primary, #e2e8f0);">
+        <div>
+          <strong style="font-size: 13px;">三段式智慧分流模式</strong>
+          <p id="routing-subtitle" class="card-sub" style="margin: 2px 0 0;">規則式分流（零 API 成本，關鍵字/型態決策）</p>
+        </div>
+        <div class="stage-switcher" role="group" aria-label="分流模式切換">
+          <button id="btn-route-off" type="button" class="btn btn-stage" data-mode="off">關閉 Off</button>
+          <button id="btn-route-rules" type="button" class="btn btn-stage" data-mode="rules">規則 Rules</button>
+          <button id="btn-route-smart" type="button" class="btn btn-stage" data-mode="smart">智慧 Smart</button>
+        </div>
+      </div>
+
+      <!-- Progress Bar with 80% / 95% Threshold Ticks -->
+      <div class="progress-wrap">
+        <div class="progress-labels">
+          <span>已用估計總額：<strong id="val-effective-spend">NT$0.00</strong></span>
+          <span>目前上限：<strong id="val-active-cap">NT$2,400.00</strong></span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="budget-progressbar">
+          <div id="budget-bar-fill" class="progress-fill fill-ok" style="width: 0%;"></div>
+          <div class="threshold-mark" style="left: 80%;" title="80% 警戒線"><span>80%</span></div>
+          <div class="threshold-mark threshold-crit" style="left: 95%;" title="95% 危急線"><span>95%</span></div>
+        </div>
+      </div>
+
+      <!-- Budget KPI Strip -->
+      <div class="kpi-grid">
+        <div class="kpi-item">
+          <span class="kpi-label">本機帳本累計</span>
+          <span id="val-ledger-spend" class="kpi-value">NT$0.00</span>
+        </div>
+        <div class="kpi-item">
+          <span class="kpi-label">AI Studio 外部校正</span>
+          <span id="val-external-offset" class="kpi-value">NT$0.00</span>
+        </div>
+        <div class="kpi-item">
+          <span class="kpi-label">剩餘可用額度</span>
+          <span id="val-remaining" class="kpi-value kpi-accent">NT$2,400.00</span>
+        </div>
+        <div class="kpi-item">
+          <span class="kpi-label">單次上限 / 匯率</span>
+          <span id="val-per-call" class="kpi-value">NT$50 / 33.0</span>
+        </div>
+      </div>
+
+      <div id="credit-note" class="note-strip">
+        抵免額備忘：<span id="val-expiry-note">請於 Google AI Studio 確認 NT$2.7K 抵免額到期日</span>｜校正時間：<span id="val-calibrated-at">尚未校正</span>
+      </div>
+
+      <!-- AI Studio Official Spend Calibration Form -->
+      <form id="calibrate-form" class="calibrate-form" novalidate>
+        <div class="form-field">
+          <label for="input-offset">AI Studio 跨工具外部花費校正（NT$）</label>
+          <input id="input-offset" type="number" step="0.01" min="0" placeholder="例如：125.50（Claude Code 或網頁端差額）" required />
+        </div>
+        <div class="form-field form-field-grow">
+          <label for="input-note">校正備註（選填）</label>
+          <input id="input-note" type="text" maxlength="160" placeholder="例如：對齊 AI Studio 12/17 帳單" />
+        </div>
+        <button id="btn-calibrate" type="submit" class="btn btn-secondary">套用校正</button>
+      </form>
+    </section>
+
+    <!-- 4-Branch / 14-Resource Status Cards -->
+    <section class="section-block">
+      <div class="section-head">
+        <h2>四大分枝 × 14 項 Google AI 資源狀態</h2>
+        <span class="section-hint">統一樹狀路由 · 零封號合規架構</span>
+      </div>
+      <div id="branches-grid" class="branches-grid">
+        <div class="empty-hint">載入分枝狀態中…</div>
+      </div>
+    </section>
+
+    <!-- Two Column Split: Client/Role/Model Breakdown + Local Inventory -->
+    <div class="two-col">
+      <!-- Client & Swarm Role Breakdown -->
+      <section class="card">
+        <div class="card-header compact">
+          <h2>客戶端、Swarm 角色與模型分帳</h2>
+          <span id="total-calls-badge" class="pill pill-neutral">0 次呼叫</span>
+        </div>
+
+        <div class="sub-section">
+          <h3>依來源客戶端（Antigravity / Claude Code）</h3>
+          <div id="client-breakdown" class="bar-list">
+            <div class="empty-hint">尚無呼叫紀錄</div>
+          </div>
+        </div>
+
+        <div class="sub-section">
+          <h3>依 Swarm 角色（reviewer / designer / legal_auditor 等）</h3>
+          <div id="role-breakdown" class="bar-list">
+            <div class="empty-hint">尚無角色分帳紀錄</div>
+          </div>
+        </div>
+
+        <div class="sub-section">
+          <h3>依模型花費分佈</h3>
+          <div id="model-breakdown" class="bar-list">
+            <div class="empty-hint">尚無模型分帳紀錄</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Local Skills & MCP Inventory -->
+      <section class="card">
+        <div class="card-header compact">
+          <h2>本機 Skills &amp; MCP 盤點</h2>
+          <span id="notebook-mcp-badge" class="pill pill-neutral">Notebook MCP</span>
+        </div>
+
+        <div class="inventory-stats">
+          <div class="inv-stat">
+            <span id="inv-total-skills-cnt" class="inv-num">0</span>
+            <span class="inv-lbl">Skills 總計</span>
+          </div>
+          <div class="inv-stat">
+            <span id="inv-ws-skills-cnt" class="inv-num">0</span>
+            <span class="inv-lbl">專案 Skills</span>
+          </div>
+          <div class="inv-stat">
+            <span id="inv-plugins-cnt" class="inv-num">0</span>
+            <span class="inv-lbl">已裝 Plugins</span>
+          </div>
+          <div class="inv-stat">
+            <span id="inv-mcps-cnt" class="inv-num">0</span>
+            <span class="inv-lbl">MCP 伺服器</span>
+          </div>
+        </div>
+
+        <div class="inv-groups">
+          <details open>
+            <summary id="summary-ws-skills">專案 Skills（d:\AgyPlace\.agents\skills）</summary>
+            <div id="inv-ws-skills-list" class="tag-cloud"></div>
+          </details>
+          <details>
+            <summary id="summary-user-skills">使用者全域 Skills（~/.gemini/config/skills）</summary>
+            <div id="inv-user-skills-list" class="tag-cloud"></div>
+          </details>
+          <details>
+            <summary id="summary-plugins">已安裝 Plugins（~/.gemini/config/plugins）</summary>
+            <div id="inv-plugins-list" class="tag-cloud"></div>
+          </details>
+          <details>
+            <summary id="summary-mcps">已設定 MCP Servers</summary>
+            <div id="inv-mcps-list" class="tag-cloud"></div>
+          </details>
+        </div>
+
+        <div id="host-telemetry-note" class="host-telemetry-note">
+          Antigravity 原生 5h／每週額度與當前對話 Context Token % 屬宿主內部遙測，請於 Settings → Models &amp; Usage 檢視並搭配 /compact 管理。
+        </div>
+      </section>
+    </div>
+
+    <!-- File Search RAG Stores Card -->
+    <section class="card">
+      <div class="card-header compact">
+        <h2>法規／論文 File Search 向量知識庫（Managed RAG）</h2>
+        <span id="rag-stores-badge" class="pill pill-info">0 座知識庫</span>
+      </div>
+      <div id="rag-stores-container" class="rag-list">
+        <div class="empty-hint">尚未建立本機登錄之 File Search 知識庫；可透過 <code>google_rag_store_manage</code> 一次建庫（$0.15/1M tokens，查詢儲存免費）。</div>
+      </div>
+    </section>
+
+    <!-- Recent Invocation Ledger Table -->
+    <section class="card">
+      <div class="card-header compact">
+        <h2>近期調用帳本紀錄</h2>
+        <span id="ledger-count-hint" class="section-hint">最近 0 筆</span>
+      </div>
+      <div class="table-scroll">
+        <table class="ledger-table">
+          <thead>
+            <tr>
+              <th>時間</th>
+              <th>客戶端 / 角色</th>
+              <th>工具 / 分枝</th>
+              <th>模型</th>
+              <th class="num">Tokens (入/出)</th>
+              <th class="num">估算 NT$</th>
+              <th>狀態</th>
+              <th>備註 / 輸出</th>
+            </tr>
+          </thead>
+          <tbody id="ledger-tbody">
+            <tr><td colspan="8" class="empty-cell">載入中…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Official Console & Docs Links -->
+    <footer class="links-footer">
+      <div class="links-title">Google 官方控費與資源入口</div>
+      <div class="links-row">
+        <button id="link-ai-usage" type="button" class="link-btn" data-url="https://aistudio.google.com/usage">AI Studio 用量與抵免額 ↗</button>
+        <button id="link-ai-apikey" type="button" class="link-btn" data-url="https://aistudio.google.com/apikey">AI Studio API 金鑰與 Spend Cap ↗</button>
+        <button id="link-gcp-billing" type="button" class="link-btn" data-url="https://console.cloud.google.com/billing">GCP Billing &amp; 預算告警 ↗</button>
+        <button id="link-notebook" type="button" class="link-btn" data-url="https://notebooklm.google.com/">Gemini Notebook (免費 500 本) ↗</button>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+/*__INLINE_JS__*/
+  </script>
+</body>
+</html>

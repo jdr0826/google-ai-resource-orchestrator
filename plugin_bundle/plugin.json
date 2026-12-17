@@ -1,0 +1,12 @@
+{
+  "name": "google-ai-router",
+  "displayName": "Google AI 資源中心",
+  "version": "1.0.0",
+  "description": "Google AI 全資源統一樹狀路由、法規論文實證 RAG 與兩階段控費儀表板（支援 Sidebar 與 Aux Pane 原生互動面板）。",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "開啟 Google AI 資源中心儀表板並檢視目前兩階段預算水位",
+    "規劃這項任務最適合的 Google AI 資源路線（API 審查 / Nano Banana 3 / Deep Research / File Search RAG / Colab GPU）",
+    "建立法規或論文 File Search 向量知識庫並進行逐條適法性實證查核"
+  ]
+}

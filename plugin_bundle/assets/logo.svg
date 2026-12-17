@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none" role="img" aria-label="Google AI Resource Orchestrator">
+  <defs>
+    <linearGradient id="bgGrad" x1="16" y1="14" x2="112" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F4C81"/>
+      <stop offset="55%" stop-color="#1A73E8"/>
+      <stop offset="100%" stop-color="#0D9488"/>
+    </linearGradient>
+    <linearGradient id="sparkGrad" x1="48" y1="26" x2="80" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#CCFBF1"/>
+    </linearGradient>
+  </defs>
+  <!-- 10% safe margin baked in (12px around a 104x104 rounded emblem) -->
+  <rect x="12" y="12" width="104" height="104" rx="26" fill="url(#bgGrad)"/>
+  <rect x="13.5" y="13.5" width="101" height="101" rx="24.5" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="2"/>
+
+  <!-- Tree Router Branches -->
+  <path d="M64 56V76M64 70C64 78 39 76 39 87M64 70C64 78 89 76 89 87" stroke="#E0F2FE" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Top AI Orchestrator Star/Prism Node -->
+  <path d="M64 26L69.5 39.5L83 45L69.5 50.5L64 64L58.5 50.5L45 45L58.5 39.5L64 26Z" fill="url(#sparkGrad)"/>
+
+  <!-- 3 Leaf Nodes (API / RAG / Compute) with crisp borders for both light & dark themes -->
+  <circle cx="39" cy="91" r="8.5" fill="#FBBF24" stroke="#FFFFFF" stroke-width="2.5"/>
+  <circle cx="64" cy="91" r="8.5" fill="#34D399" stroke="#FFFFFF" stroke-width="2.5"/>
+  <circle cx="89" cy="91" r="8.5" fill="#60A5FA" stroke="#FFFFFF" stroke-width="2.5"/>
+</svg>

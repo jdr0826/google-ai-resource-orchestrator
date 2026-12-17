@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "gemini-notebook": {
+      "url": "https://notebook.googleapis.com/mcp"
+    }
+  }
+}

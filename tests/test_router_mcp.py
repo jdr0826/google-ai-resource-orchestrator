@@ -840,3 +840,18 @@ def test_three_stage_smart_routing_and_confidence_gate(sandbox_env: dict[str, Pa
     assert resp.json()["routing"]["mode"] == "rules"
     bad = client.post("/api/routing-mode", json={"mode": "invalid"})
     assert bad.status_code == 400
+
+
+def test_gemini_helium_models_whitelisted() -> None:
+    from router_mcp.config_store import (
+        MODEL_PRICING_USD_PER_1M,
+        OFFICIAL_MULTIMODAL_MODELS,
+        OFFICIAL_TEXT_MODELS,
+        validate_model_id,
+    )
+
+    for mid in ("gemini-helium", "gemini-4-helium"):
+        assert validate_model_id(mid) == mid
+        assert mid in OFFICIAL_TEXT_MODELS
+        assert mid in OFFICIAL_MULTIMODAL_MODELS
+        assert MODEL_PRICING_USD_PER_1M[mid] == (1.50, 7.50)

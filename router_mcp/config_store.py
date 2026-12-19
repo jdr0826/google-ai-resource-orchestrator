@@ -30,6 +30,8 @@ OFFICIAL_TEXT_MODELS = (
     "gemini-4-carbon",
     "gemini-4-neon",
     "gemini-4-hydrogen",
+    "gemini-helium",
+    "gemini-4-helium",
     "gemini-3.5-flash-lite",
 )
 OFFICIAL_IMAGE_MODELS = (
@@ -42,6 +44,8 @@ OFFICIAL_DEEP_RESEARCH_AGENTS = (
 )
 OFFICIAL_MULTIMODAL_MODELS = (
     "gemini-4-hydrogen",
+    "gemini-helium",
+    "gemini-4-helium",
     "gemini-4-neon",
     "gemini-4-carbon",
     "gemini-3.5-transcribe",
@@ -71,6 +75,8 @@ MODEL_PRICING_USD_PER_1M: dict[str, tuple[float, float]] = {
     "gemini-4-carbon": (5.00, 25.00),
     "gemini-4-neon": (3.00, 15.00),
     "gemini-4-hydrogen": (1.50, 7.50),
+    "gemini-helium": (1.50, 7.50),
+    "gemini-4-helium": (1.50, 7.50),
     "gemini-3.5-flash-lite": (0.25, 1.50),
     "gemini-3.5-transcribe": (0.50, 2.00),
     "gemini-nano-banana-3": (2.00, 12.00),

@@ -54,7 +54,25 @@ flowchart TB
 
 ---
 
-## 3. 快速安裝指南（家人與夥伴 5 分鐘上手）
+## 3. 入門者指南（Newer's Guide：剛下載 Antigravity Desktop App、尚未開通其他 Google 服務）
+
+剛裝好 Antigravity Desktop App、還沒有任何 Google Cloud 帳單或 API Key？完全沒問題，照以下三階段循序開通，**零壓力也不怕誤扣費**：
+
+- **階段 0（完全免辦 API Key、免綁卡）**：
+  只要登入個人 Google 帳號，就能直接使用免費的 Antigravity Desktop App（預設模型為 `gemini-helium`）。此時即可直接安裝 `google-ai-router` Plugin（先跳過設定 API Key 的步驟），立即體驗純本機的**「規則式分流（`rules`）」**、**「Sidebar 儀表板」**與本機 **Skills 盤點**，全程**零 API 費用**。
+- **階段 1（零風險免費 API）**：
+  前往 [Google AI Studio](https://aistudio.google.com/apikey) 使用個人 `@gmail.com` 申請 Free Tier API Key（**完全免綁信用卡**），執行 `setup_api_keys.ps1` 存入 `GEMINI_API_KEY_FREE` 欄位，即可啟用免費的 `gemini-helium` / `gemini-decision-2` API 體驗（包含智慧分流 `smart` 模式與基礎文字委派）。
+- **階段 2（進階：開通 Paid Tier 1 與抵免額）**：
+  未來若需要使用 Nano Banana 3 生圖、Deep Research 深度研究，或將高用量工作外包給 API，再於 Google AI Studio / GCP 開通 Paid Tier 1、務必先設定 **Project Spend Cap**（伺服器端花費硬上限），並將付費金鑰存入 `GEMINI_API_KEY_PAID`。
+
+### 遇到週額度見底或 `BLOCKED_100` 的白話自救 3 招
+1. **切回免費池與省流工具**：Antigravity 週額度見底時，先將文件閱讀、法規／論文查證改交給免扣額度的 **Gemini Notebook（官方 Remote MCP）** 或 **AI Studio Free Tier（`GEMINI_API_KEY_FREE`）**；分流模式切回 `rules`（`$0`），主對話優先使用預設模型 `gemini-helium` 節省消耗。
+2. **先看 Sidebar 儀表板確認停手原因**：出現 `BLOCKED_100` 代表系統已觸發您設定的「本機預算硬熔斷」（幫您守住荷包不超支）。打開左側「Google AI 資源中心」查看帳本明細，若只是外部帳務差異，可用儀表板的外部花費校正功能對齊。
+3. **等額度重置或確認上限後再放行**：若處於 Stage 2（每月零自費 `NT$300`）觸頂，直接等下個月額度刷新最省心；若確定仍有 GCP 抵免額且已鎖好 **Project Spend Cap**，才由您手動調整預算階段，**切勿透過輪換多個帳號或關閉防線繞過限額**。
+
+---
+
+## 4. 快速安裝指南（家人與夥伴 5 分鐘上手）
 
 > **環境需求**：Windows 10/11（PowerShell 5.1+）、Python 3.11+（建議安裝 [`uv`](https://docs.astral.sh/uv/)）。
 > **重要合規提醒**：本工具完全免費開源，但**每位使用者必須使用自己的 Google 帳號與自己的 API Key**，切勿與他人共用同一組 `api_keys.env` 或把 Key 貼進 Antigravity Desktop App 的 BYOK 設定（會覆蓋 Pro 免費額度）。
@@ -100,9 +118,19 @@ powershell -ExecutionPolicy Bypass -File .\scripts\start_dashboard.ps1 -OpenBrow
 ```
 - 若同時使用 **Claude Code**，可參考 [`plugin_bundle/examples/claude_code_mcp.json`](./plugin_bundle/examples/claude_code_mcp.json) 接入同一本機 MCP 共用 SQLite 帳本。
 
+### 保持 Up-to-Date（定期更新檢查）
+建議每隔一段時間檢查官方套件與模型版本是否需要更新，並重新跑一次離線測試確認環境健康：
+```powershell
+# 檢查相依套件與設定更新狀態
+uv run python .\scripts\check_updates.py
+
+# 升級相依鎖定檔、同步虛擬環境並執行完整離線測試
+uv lock --upgrade && uv sync && uv run pytest -v
+```
+
 ---
 
-## 4. 家庭群組（Google AI Pro Family Sharing）額度說明
+## 5. 家庭群組（Google AI Pro Family Sharing）額度說明
 
 - **家人各自可用**：Gemini App、Gemini Notebook（高配額）、Antigravity 與各自帳號下的 AI Studio Free Tier，皆依各自登入的 `@gmail.com` 帳號計算（切勿跨人輪換帳號刷單一任務）。
 - **全家共用池**：雲端空間、Google Flow、AI Credits 採全家共用同一份總池。
@@ -110,16 +138,16 @@ powershell -ExecutionPolicy Bypass -File .\scripts\start_dashboard.ps1 -OpenBrow
 
 ---
 
-## 5. 合規與安全紅線
+## 6. 合規與安全紅線
 
 1. 僅使用官方 `google-genai>=3.8.0`、官方 `gemini` CLI、官方 `google-colab-cli`、官方 Gemini Notebook Remote MCP（`https://notebook.googleapis.com/mcp` OAuth）。
 2. 嚴禁使用 UI 自動點擊外掛、瀏覽器 Cookie 抽取工具、多帳號拼池、或透過 Colab 架設 LLM Proxy。
 3. 遭遇 HTTP `402`/`429` 立即紀錄告警並停手，絕不重試迴圈或輪換專案繞過限額。
 4. 本機儀表板嚴格綁定 `127.0.0.1`，攜帶代理轉發標頭（`X-Forwarded-*`/`CF-*`/`Tailscale-*`/`Forwarded`/`Via`/`X-Real-IP`）之請求一律回傳 `404`。
-5. 僅允許現行官方模型（`gemini-4-carbon`、`gemini-4-neon`、`gemini-4-hydrogen`、`gemini-3.5-flash-lite`、`gemini-nano-banana-3`/`2.1`、`deep-research-preview-04-2026`/`max`、`gemini-3.5-transcribe`、`gemini-decision-2`/`1`、`models/gemini-embedding-2`）。
+5. 僅允許現行官方模型（`gemini-4-carbon`、`gemini-4-neon`、`gemini-4-hydrogen`、`gemini-helium` / `gemini-4-helium`（與 Hydrogen 同價 `$1.50/$7.50` 但輸出少 >40%、快最高 2x）、`gemini-3.5-flash-lite`、`gemini-nano-banana-3`/`2.1`、`deep-research-preview-04-2026`/`max`、`gemini-3.5-transcribe`、`gemini-decision-2`/`1`、`models/gemini-embedding-2`）。
 
 ---
 
-## 6. 授權
+## 7. 授權
 
 [MIT License](./LICENSE)
